@@ -66,6 +66,9 @@ device except where noted.
 	(ZNS). For brevity, these standard documents are referred as "ZBD standards"
 	from this point on in the text.
 
+\item[VIRTIO_BLK_F_VERIFY (18)] Device supports the verify command, maximum
+	verify sectors size in \field{max_verify_sectors}.
+
 \end{description}
 
 \subsubsection{Legacy Interface: Feature bits}\label{sec:Device Types / Block Device / Feature bits / Legacy Interface: Feature bits}
@@ -128,6 +131,7 @@ struct virtio_blk_config {
                 u8 model;
                 u8 unused2[3];
         } zoned;
+        le32 max_verify_sectors;
 };
 \end{lstlisting}
 
@@ -144,7 +148,9 @@ VIRTIO_BLK_F_DISCARD feature bit is negotiated. The \field{max_write_zeroes_sect
 is expressed in 512-byte units if the VIRTIO_BLK_F_WRITE_ZEROES feature
 bit is negotiated. The parameters in the configuration space of the device
 \field{max_secure_erase_sectors} \field{secure_erase_sector_alignment} are expressed
-in 512-byte units if the VIRTIO_BLK_F_SECURE_ERASE feature bit is negotiated.
+in 512-byte units if the VIRTIO_BLK_F_SECURE_ERASE feature bit is negotiated. The
+\field{max_verify_sectors} is expressed in 512-byte units if the VIRTIO_BLK_F_VERIFY
+feature bit is negotiated.
 
 If the VIRTIO_BLK_F_ZONED feature is negotiated, then in
 \field{virtio_blk_zoned_characteristics},
@@ -442,10 +448,10 @@ struct virtio_blk_req {
 \end{lstlisting}
 
 The type of the request is either a read (VIRTIO_BLK_T_IN), a write
-(VIRTIO_BLK_T_OUT), a discard (VIRTIO_BLK_T_DISCARD), a write zeroes
-(VIRTIO_BLK_T_WRITE_ZEROES), a flush (VIRTIO_BLK_T_FLUSH), a get device ID
-string command (VIRTIO_BLK_T_GET_ID), a secure erase
-(VIRTIO_BLK_T_SECURE_ERASE), or a get device lifetime command
+(VIRTIO_BLK_T_OUT), a discard (VIRTIO_BLK_T_DISCARD), a verify
+(VIRTIO_BLK_T_VERIFY), a write zeroes (VIRTIO_BLK_T_WRITE_ZEROES), a flush
+(VIRTIO_BLK_T_FLUSH), a get device ID string command (VIRTIO_BLK_T_GET_ID),
+a secure erase (VIRTIO_BLK_T_SECURE_ERASE), or a get device lifetime command
 (VIRTIO_BLK_T_GET_LIFETIME).
 
 \begin{lstlisting}
@@ -455,6 +461,7 @@ string command (VIRTIO_BLK_T_GET_ID), a secure erase
 #define VIRTIO_BLK_T_GET_ID       8
 #define VIRTIO_BLK_T_GET_LIFETIME 10
 #define VIRTIO_BLK_T_DISCARD      11
+#define VIRTIO_BLK_T_VERIFY       12
 #define VIRTIO_BLK_T_WRITE_ZEROES 13
 #define VIRTIO_BLK_T_SECURE_ERASE   14
 \end{lstlisting}
